@@ -23,7 +23,9 @@ const images = {
  sitTop:'f9299f_3cf8d5f178de45f0ab2c26872a51882b~mv2.jpg/v1/fill/w_306,h_226,al_c,q_80/Sit-on-top-Loch-Fleet.jpg',
  paddleboard:'f9299f_388c7179616f48c88ee4ae5e2039a055~mv2.jpg/v1/fill/w_306,h_226,al_c,q_80/Paddleboard-photo.jpg'
 };
-const pic=(key,alt='',cl='')=>`<img class="${cl}" src="${wix+images[key]}" alt="${alt}" loading="lazy">`;
+const originalImage=key=>wix+images[key].split('/v1/')[0];
+const localImage=key=>`${base}assets/images/${key}.${images[key].split('/v1/')[0].split('.').pop()}`;
+const pic=(key,alt='',cl='')=>`<img class="${cl}" src="${localImage(key)}" data-fallback="${originalImage(key)}" alt="${alt}" loading="lazy">`;
 const pathParts=location.pathname.replace(/\/+$/,'').split('/').filter(Boolean);
 if(pathParts[pathParts.length-1]==='index.html') pathParts.pop();
 const slug=pathParts[pathParts.length-1]||'';
@@ -50,4 +52,8 @@ const views={home,join,faqs,'contact-10':contact,'learn-to-kayak':learn,'white-w
 document.title=(page==='home'?'East Sutherland Canoe Club':({'contact-10':'Contact','learn-to-kayak':'Learn to Kayak','white-water':'White Water','sea-kayaking':'Sea Kayaking','open-canoe':'Open Canoe'}[page]||page[0].toUpperCase()+page.slice(1)))+' | ESCC';
 document.getElementById('app').innerHTML=header()+views[page]()+footer();
 document.querySelector('.menu-button').addEventListener('click',e=>{const nav=document.querySelector('.nav');const open=nav.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',String(open))});
-document.querySelector('.logo').addEventListener('error',e=>{e.currentTarget.style.display='none';document.querySelector('.logo-fallback').style.display='inline'});
+document.querySelectorAll('img[data-fallback]').forEach(img=>img.addEventListener('error',()=>{
+ const fallback=img.dataset.fallback;
+ if(fallback){delete img.dataset.fallback;img.src=fallback}
+ else if(img.classList.contains('logo')){img.style.display='none';document.querySelector('.logo-fallback').style.display='inline'}
+}));
